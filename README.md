@@ -15,26 +15,52 @@ The first time you open it, Flow Better turns on Start at login. You can switch 
 
 Your dictionary, learned fixes and history are kept in `~/Library/Application Support/Flow Better/`.
 
-## Requirements
+## Install
 
-- macOS 26 or later (Flow Better uses Apple's SpeechAnalyzer).
-- The Swift toolchain. The Xcode Command Line Tools are enough; you don't need full Xcode. Install them with `xcode-select --install`.
-- Three permissions, which macOS asks for the first time you use it: Microphone, Speech Recognition and Accessibility. Accessibility is what lets the hotkey work in every app and lets Flow Better paste for you.
+You don't need to know how to code. It takes about ten minutes, most of it waiting on Apple's download.
 
-It uses only Apple frameworks, so there's nothing else to install.
+1. Check your Mac's version: Apple menu, then About This Mac. You need macOS 26 or newer.
+2. Open Terminal (in Applications, inside the Utilities folder).
+3. Paste this line and press Return, then click Install on the box that comes up. It installs Apple's free developer tools, which is how Flow Better gets built on your Mac. Wait for it to finish.
 
-## Build
+   ```
+   xcode-select --install
+   ```
+
+4. Paste these lines into Terminal one at a time, pressing Return after each. The last one opens the app.
+
+   ```
+   git clone https://github.com/dobetterplus/flow-better.git
+   cd flow-better
+   ./build.sh --install
+   open "/Applications/Flow Better.app"
+   ```
+
+Flow Better is now in your Applications folder.
+
+## First run
+
+1. Tap Control+Command and say something. macOS asks for Microphone and Speech Recognition. Allow both.
+2. Flow Better also needs Accessibility, so the shortcut works in every app and it can paste for you. Open System Settings, then Privacy & Security, then Accessibility, and turn Flow Better on.
+3. If the shortcut doesn't respond after that, quit Flow Better from its icon in the menu bar and open it again.
+
+Click Flow Better in the Dock to open its window. That's where you'll find your dictionary, your history and the settings.
+
+## Update
+
+To get the newest version, open Terminal and paste:
 
 ```
-git clone https://github.com/dobetterplus/flow-better.git
-cd flow-better
-./build.sh --install
-open "/Applications/Flow Better.app"
+cd flow-better && git pull && ./build.sh --install
 ```
 
-`./build.sh` alone builds `build/Flow Better.app` without installing it.
+Then quit Flow Better and open it again. If the shortcut stops working after an update, turn Flow Better off and back on under Accessibility (step 2 above).
 
-`build.sh` signs the app with a local certificate named "Notetaker Local Signing" if you have one. If you don't, it signs ad hoc. Ad hoc works, but after each rebuild macOS may ask again for the permissions, and you may need to turn Flow Better off and back on under System Settings > Privacy & Security > Accessibility. The bundle ID is `com.chriscordon.flowbetter`. If you fork the app, change it in `build.sh` and `Info.plist`.
+## For developers
+
+Flow Better uses only Apple frameworks: SpeechAnalyzer for recognition, and no outside packages. `swift build -c release` builds it. `./build.sh` alone builds `build/Flow Better.app` without installing it.
+
+`build.sh` signs the app with a local certificate named "Notetaker Local Signing" if you have one, and signs ad hoc if you don't. With ad hoc signing, macOS may ask for permissions again after each rebuild. The bundle ID is `com.chriscordon.flowbetter`. If you fork the app, change it in `build.sh` and `Info.plist`.
 
 To check your build, run `.build/release/FlowBetter --selftest`. It tests the cleanup and learning rules on temporary files and doesn't touch the mic or your real data.
 
